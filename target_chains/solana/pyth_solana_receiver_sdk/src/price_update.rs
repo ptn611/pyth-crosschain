@@ -210,9 +210,9 @@ pub mod tests {
             error::GetPriceError,
             price_update::{Price, PriceUpdateV2, VerificationLevel},
         },
+        anchor_lang::solana_program::{borsh0_10, clock::Clock, pubkey::Pubkey},
         anchor_lang::Discriminator,
         pythnet_sdk::messages::PriceFeedMessage,
-        anchor_lang::solana_program::{borsh0_10, clock::Clock, pubkey::Pubkey},
     };
 
     #[test]

@@ -1,23 +1,8 @@
 use {
-    crate::{
-        accounts,
-        instruction,
-        PostUpdateParams,
-        ID,
-    },
-    anchor_lang::{
-        prelude::*,
-        system_program,
-        InstructionData,
-    },
-    pyth_solana_receiver_sdk::pda::{
-        get_config_address,
-        get_treasury_address,
-    },
-    pythnet_sdk::{
-        messages::FeedId,
-        wire::v1::MerklePriceUpdate,
-    },
+    crate::{accounts, instruction, PostUpdateParams, ID},
+    anchor_lang::{prelude::*, system_program, InstructionData},
+    pyth_solana_receiver_sdk::pda::{get_config_address, get_treasury_address},
+    pythnet_sdk::{messages::FeedId, wire::v1::MerklePriceUpdate},
     solana_program::instruction::Instruction,
 };
 
@@ -26,11 +11,7 @@ pub fn get_price_feed_address(shard_id: u16, feed_id: FeedId) -> Pubkey {
 }
 
 impl accounts::InitPriceFeed {
-    pub fn populate(
-        payer: Pubkey,
-        shard_id: u16,
-        feed_id: FeedId,
-    ) -> Self {
+    pub fn populate(payer: Pubkey, shard_id: u16, feed_id: FeedId) -> Self {
         accounts::InitPriceFeed {
             payer,
             price_feed_account: get_price_feed_address(shard_id, feed_id),
@@ -41,33 +22,19 @@ impl accounts::InitPriceFeed {
 }
 
 impl instruction::InitPriceFeed {
-    pub fn populate(
-        payer: Pubkey,
-        shard_id: u16,
-        feed_id: FeedId,
-    ) -> Instruction {
+    pub fn populate(payer: Pubkey, shard_id: u16, feed_id: FeedId) -> Instruction {
         let init_price_feed_accounts =
-            accounts::InitPriceFeed::populate(payer, shard_id, feed_id)
-                .to_account_metas(None);
+            accounts::InitPriceFeed::populate(payer, shard_id, feed_id).to_account_metas(None);
         Instruction {
             program_id: ID,
-            accounts:   init_price_feed_accounts,
-            data:       instruction::InitPriceFeed {
-                shard_id,
-                feed_id,
-            }
-                .data(),
+            accounts: init_price_feed_accounts,
+            data: instruction::InitPriceFeed { shard_id, feed_id }.data(),
         }
     }
 }
 
 impl accounts::UpdatePriceFeed {
-    pub fn populate(
-        payer: Pubkey,
-        encoded_vaa: Pubkey,
-        shard_id: u16,
-        feed_id: FeedId,
-    ) -> Self {
+    pub fn populate(payer: Pubkey, encoded_vaa: Pubkey, shard_id: u16, feed_id: FeedId) -> Self {
         accounts::UpdatePriceFeed {
             payer,
             encoded_vaa,
@@ -91,8 +58,8 @@ impl instruction::UpdatePriceFeed {
                 .to_account_metas(None);
         Instruction {
             program_id: ID,
-            accounts:   update_price_feed_accounts,
-            data:       instruction::UpdatePriceFeed {
+            accounts: update_price_feed_accounts,
+            data: instruction::UpdatePriceFeed {
                 params: PostUpdateParams {
                     merkle_price_update,
                 },

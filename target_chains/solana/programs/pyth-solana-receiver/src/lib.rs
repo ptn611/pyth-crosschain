@@ -3,20 +3,10 @@ use {
     crate::error::ReceiverError,
     anchor_lang::prelude::*,
     pyth_solana_receiver_sdk::{
-        config::{
-            Config,
-            DataSource,
-        },
-        pda::{
-            CONFIG_SEED,
-            TREASURY_SEED,
-        },
-        price_update::{
-            PriceUpdateV2,
-            VerificationLevel,
-        },
-        PostUpdateAtomicParams,
-        PostUpdateParams,
+        config::{Config, DataSource},
+        pda::{CONFIG_SEED, TREASURY_SEED},
+        price_update::{PriceUpdateV2, VerificationLevel},
+        PostUpdateAtomicParams, PostUpdateParams,
     },
     pythnet_sdk::{
         accumulators::merkle::MerkleRoot,
@@ -24,31 +14,18 @@ use {
         messages::Message,
         wire::{
             from_slice,
-            v1::{
-                WormholeMessage,
-                WormholePayload,
-            },
+            v1::{WormholeMessage, WormholePayload},
         },
     },
     solana_program::{
-        keccak,
-        program_memory::sol_memcpy,
-        pubkey,
-        secp256k1_recover::secp256k1_recover,
+        keccak, program_memory::sol_memcpy, pubkey, secp256k1_recover::secp256k1_recover,
         system_instruction,
     },
     wormhole_core_bridge_solana::{
-        sdk::{
-            legacy::AccountVariant,
-            VaaAccount,
-        },
+        sdk::{legacy::AccountVariant, VaaAccount},
         state::GuardianSet,
     },
-    wormhole_raw_vaas::{
-        utils::quorum,
-        GuardianSetSig,
-        Vaa,
-    },
+    wormhole_raw_vaas::{utils::quorum, GuardianSetSig, Vaa},
 };
 
 pub mod error;
@@ -61,7 +38,7 @@ pub const WORMHOLE_ID: Pubkey = pubkey!("HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8
 pub const MINIMUM_SIGNERS: u8 = 2;
 
 pub const VALID_DATA_SOURCES: [DataSource; 1] = [DataSource {
-    chain:   26,
+    chain: 26,
     emitter: pubkey!("G9LV2mp9ua1znRAfYwZz5cPiJMAbo1T6mbjdQsDZuMJg"),
 }];
 
@@ -246,8 +223,8 @@ pub mod pyth_solana_receiver {
 
         let vaa_components = VaaComponents {
             verification_level: VerificationLevel::Full,
-            emitter_address:    encoded_vaa.try_emitter_address()?,
-            emitter_chain:      encoded_vaa.try_emitter_chain()?,
+            emitter_address: encoded_vaa.try_emitter_address()?,
+            emitter_chain: encoded_vaa.try_emitter_chain()?,
         };
 
         post_price_update_from_vaa(
@@ -271,9 +248,9 @@ pub mod pyth_solana_receiver {
 #[instruction(initial_config : Config)]
 pub struct Initialize<'info> {
     #[account(mut)]
-    pub payer:          Signer<'info>,
+    pub payer: Signer<'info>,
     #[account(init, space = Config::LEN, payer=payer, seeds = [CONFIG_SEED.as_ref()], bump)]
-    pub config:         Account<'info, Config>,
+    pub config: Account<'info, Config>,
     pub system_program: Program<'info, System>,
 }
 
@@ -283,7 +260,7 @@ pub struct Governance<'info> {
         payer.key() == config.governance_authority @
         ReceiverError::GovernanceAuthorityMismatch
     )]
-    pub payer:  Signer<'info>,
+    pub payer: Signer<'info>,
     #[account(mut, seeds = [CONFIG_SEED.as_ref()], bump)]
     pub config: Account<'info, Config>,
 }
@@ -294,7 +271,7 @@ pub struct AcceptGovernanceAuthorityTransfer<'info> {
         payer.key() == config.target_governance_authority.ok_or(error!(ReceiverError::NonexistentGovernanceAuthorityTransferRequest))? @
         ReceiverError::TargetGovernanceAuthorityMismatch
     )]
-    pub payer:  Signer<'info>,
+    pub payer: Signer<'info>,
     #[account(mut, seeds = [CONFIG_SEED.as_ref()], bump)]
     pub config: Account<'info, Config>,
 }
@@ -302,50 +279,50 @@ pub struct AcceptGovernanceAuthorityTransfer<'info> {
 #[derive(Accounts)]
 pub struct InitPriceUpdate<'info> {
     #[account(mut)]
-    pub payer:                Signer<'info>,
+    pub payer: Signer<'info>,
     #[account(init, payer = payer, space = PriceUpdateV2::LEN)]
     pub price_update_account: Account<'info, PriceUpdateV2>,
-    pub system_program:       Program<'info, System>,
+    pub system_program: Program<'info, System>,
     #[account(mut)]
-    pub write_authority:      Signer<'info>,
+    pub write_authority: Signer<'info>,
 }
 
 #[derive(Accounts)]
 #[instruction(params: PostUpdateParams)]
 pub struct PostUpdate<'info> {
     #[account(mut)]
-    pub payer:                Signer<'info>,
+    pub payer: Signer<'info>,
     #[account(owner = WORMHOLE_ID @ ReceiverError::WrongVaaOwner)]
     /// CHECK: We aren't deserializing the VAA here but later with VaaAccount::load, which is the recommended way
-    pub encoded_vaa:          AccountInfo<'info>,
+    pub encoded_vaa: AccountInfo<'info>,
     /// The constraint is such that either the price_update_account is uninitialized or the write_authority is the write_authority.
     /// Pubkey::default() is the SystemProgram on Solana and it can't sign so it's impossible that price_update_account.write_authority == Pubkey::default() once the account is initialized
     #[account(mut, constraint = price_update_account.write_authority == write_authority.key() @ ReceiverError::WrongWriteAuthority,)]
     pub price_update_account: Account<'info, PriceUpdateV2>,
-    pub write_authority:      Signer<'info>,
+    pub write_authority: Signer<'info>,
 }
 
 #[derive(Accounts)]
 #[instruction(params: PostUpdateAtomicParams)]
 pub struct PostUpdateAtomic<'info> {
     #[account(mut)]
-    pub payer:                Signer<'info>,
+    pub payer: Signer<'info>,
     /// CHECK: We can't use AccountVariant::<GuardianSet> here because its owner is hardcoded as the "official" Wormhole program and we want to get the wormhole address from the config.
     /// Instead we do the same steps in deserialize_guardian_set_checked.
     #[account(
         owner = WORMHOLE_ID @ ReceiverError::WrongGuardianSetOwner)]
-    pub guardian_set:         AccountInfo<'info>,
+    pub guardian_set: AccountInfo<'info>,
     /// The constraint is such that either the price_update_account is uninitialized or the write_authority is the write_authority.
     /// Pubkey::default() is the SystemProgram on Solana and it can't sign so it's impossible that price_update_account.write_authority == Pubkey::default() once the account is initialized
     #[account(mut, constraint = price_update_account.write_authority == write_authority.key() @ ReceiverError::WrongWriteAuthority)]
     pub price_update_account: Account<'info, PriceUpdateV2>,
-    pub write_authority:      Signer<'info>,
+    pub write_authority: Signer<'info>,
 }
 
 #[derive(Accounts)]
 pub struct ReclaimRent<'info> {
     #[account(mut)]
-    pub payer:                Signer<'info>,
+    pub payer: Signer<'info>,
     #[account(mut, close = payer, constraint = price_update_account.write_authority == payer.key() @ ReceiverError::WrongWriteAuthority)]
     pub price_update_account: Account<'info, PriceUpdateV2>,
 }
@@ -382,8 +359,8 @@ fn deserialize_guardian_set_checked(
 
 struct VaaComponents {
     verification_level: VerificationLevel,
-    emitter_address:    [u8; 32],
-    emitter_chain:      u16,
+    emitter_address: [u8; 32],
+    emitter_chain: u16,
 }
 
 fn post_price_update_from_vaa<'info>(
@@ -396,7 +373,7 @@ fn post_price_update_from_vaa<'info>(
 ) -> Result<()> {
     let valid_data_source = VALID_DATA_SOURCES.iter().any(|x| {
         *x == DataSource {
-            chain:   vaa_components.emitter_chain,
+            chain: vaa_components.emitter_chain,
             emitter: Pubkey::from(vaa_components.emitter_address),
         }
     });

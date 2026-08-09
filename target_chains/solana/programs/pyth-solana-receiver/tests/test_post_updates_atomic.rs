@@ -1,47 +1,27 @@
 use {
     common_test_utils::{
-        assert_treasury_balance,
-        setup_pyth_receiver,
-        ProgramTestFixtures,
-        WrongSetupOption,
+        assert_treasury_balance, setup_pyth_receiver, ProgramTestFixtures, WrongSetupOption,
         DEFAULT_GUARDIAN_SET_INDEX,
     },
     program_simulator::into_transaction_error,
     pyth_solana_receiver::{
         error::ReceiverError,
-        instruction::{
-            InitPriceUpdate,
-            PostUpdateAtomic,
-        },
+        instruction::{InitPriceUpdate, PostUpdateAtomic},
         sdk::{
-            deserialize_accumulator_update_data,
-            get_guardian_set_address,
-            DEFAULT_TREASURY_ID,
+            deserialize_accumulator_update_data, get_guardian_set_address, DEFAULT_TREASURY_ID,
             SECONDARY_TREASURY_ID,
         },
     },
-    pyth_solana_receiver_sdk::price_update::{
-        PriceUpdateV2,
-        VerificationLevel,
-    },
+    pyth_solana_receiver_sdk::price_update::{PriceUpdateV2, VerificationLevel},
     pythnet_sdk::{
         messages::Message,
         test_utils::{
-            create_accumulator_message,
-            create_dummy_price_feed_message,
-            trim_vaa_signatures,
+            create_accumulator_message, create_dummy_price_feed_message, trim_vaa_signatures,
         },
     },
     serde_wormhole::RawMessage,
-    solana_program::{
-        pubkey,
-        pubkey::Pubkey,
-    },
-    solana_sdk::{
-        rent::Rent,
-        signature::Keypair,
-        signer::Signer,
-    },
+    solana_program::{pubkey, pubkey::Pubkey},
+    solana_sdk::{rent::Rent, signature::Keypair, signer::Signer},
     wormhole_sdk::Vaa,
 };
 

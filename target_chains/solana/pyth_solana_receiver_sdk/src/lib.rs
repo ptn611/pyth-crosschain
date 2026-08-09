@@ -1,7 +1,7 @@
 use {
+    anchor_lang::solana_program::pubkey::Pubkey,
     anchor_lang::{declare_id, prelude::*},
     pythnet_sdk::wire::v1::MerklePriceUpdate,
-    anchor_lang::solana_program::pubkey::Pubkey,
 };
 
 pub mod config;

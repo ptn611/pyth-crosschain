@@ -1,44 +1,29 @@
 use {
     common_test_utils::{
-        assert_treasury_balance,
-        setup_pyth_receiver,
-        ProgramTestFixtures,
-        WrongSetupOption,
+        assert_treasury_balance, setup_pyth_receiver, ProgramTestFixtures, WrongSetupOption,
     },
     program_simulator::into_transaction_error,
     pyth_push_oracle::{
-        instruction::InitPriceFeed,
-        instruction::UpdatePriceFeed,
-        sdk::get_price_feed_address,
+        instruction::InitPriceFeed, instruction::UpdatePriceFeed, sdk::get_price_feed_address,
         PushOracleError,
     },
-    pyth_solana_receiver::sdk::{
-        deserialize_accumulator_update_data,
-        DEFAULT_TREASURY_ID,
-    },
-    pyth_solana_receiver_sdk::price_update::{
-        PriceUpdateV2,
-        VerificationLevel,
-    },
+    pyth_solana_receiver::sdk::{deserialize_accumulator_update_data, DEFAULT_TREASURY_ID},
+    pyth_solana_receiver_sdk::price_update::{PriceUpdateV2, VerificationLevel},
     pythnet_sdk::{
         messages::Message,
         test_utils::{
-            create_accumulator_message,
-            create_dummy_feed_id,
+            create_accumulator_message, create_dummy_feed_id,
             create_dummy_price_feed_message_with_feed_id,
         },
     },
-    solana_sdk::{
-        rent::Rent,
-        signer::Signer,
-    },
-    solana_program::{pubkey, pubkey::Pubkey}
+    solana_program::{pubkey, pubkey::Pubkey},
+    solana_sdk::{rent::Rent, signer::Signer},
 };
 
 const DEFAULT_SHARD: u16 = 0;
 const SECOND_SHARD: u16 = 1;
 
-pub const PYTHNET_PUBKEY : Pubkey = pubkey!("G9LV2mp9ua1znRAfYwZz5cPiJMAbo1T6mbjdQsDZuMJg");
+pub const PYTHNET_PUBKEY: Pubkey = pubkey!("G9LV2mp9ua1znRAfYwZz5cPiJMAbo1T6mbjdQsDZuMJg");
 
 #[tokio::test]
 async fn test_update_price_feed() {
@@ -58,7 +43,6 @@ async fn test_update_price_feed() {
     );
     let (vaa, merkle_price_updates) = deserialize_accumulator_update_data(message).unwrap();
 
-
     let ProgramTestFixtures {
         mut program_simulator,
         encoded_vaa_addresses,
@@ -76,11 +60,7 @@ async fn test_update_price_feed() {
     // init update
     program_simulator
         .process_ix_with_default_compute_limit(
-            InitPriceFeed::populate(
-                poster.pubkey(),
-                DEFAULT_SHARD,
-                feed_id,
-            ),
+            InitPriceFeed::populate(poster.pubkey(), DEFAULT_SHARD, feed_id),
             &vec![&poster],
             None,
         )
@@ -204,11 +184,7 @@ async fn test_update_price_feed() {
     // init second share
     program_simulator
         .process_ix_with_default_compute_limit(
-            InitPriceFeed::populate(
-                poster.pubkey(),
-                SECOND_SHARD,
-                feed_id,
-            ),
+            InitPriceFeed::populate(poster.pubkey(), SECOND_SHARD, feed_id),
             &vec![&poster],
             None,
         )

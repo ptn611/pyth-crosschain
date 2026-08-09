@@ -1,12 +1,5 @@
-use sha3::{
-    Digest,
-    Keccak256,
-};
-use {
-    crate::hashers::Hasher,
-    serde::Serialize,
-};
-
+use sha3::{Digest, Keccak256};
+use {crate::hashers::Hasher, serde::Serialize};
 
 #[derive(Clone, Default, Debug, Eq, Hash, PartialEq, Serialize)]
 pub struct Keccak160 {}

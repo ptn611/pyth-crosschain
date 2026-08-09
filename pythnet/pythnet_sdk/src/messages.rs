@@ -1,21 +1,12 @@
 #[cfg(feature = "solana-program")]
-use anchor_lang::{
-    AnchorDeserialize,
-    AnchorSerialize,
-};
+use anchor_lang::{AnchorDeserialize, AnchorSerialize};
 #[cfg(not(feature = "solana-program"))]
-use borsh::{
-    BorshDeserialize,
-    BorshSerialize,
-};
+use borsh::{BorshDeserialize, BorshSerialize};
 #[cfg(feature = "quickcheck")]
 use quickcheck::Arbitrary;
 use {
     borsh::BorshSchema,
-    serde::{
-        Deserialize,
-        Serialize,
-    },
+    serde::{Deserialize, Serialize},
 };
 
 /// Message format for sending data to other chains via the accumulator program
@@ -90,12 +81,12 @@ pub type FeedId = [u8; 32];
 )]
 
 pub struct PriceFeedMessage {
-    pub feed_id:           FeedId,
-    pub price:             i64,
-    pub conf:              u64,
-    pub exponent:          i32,
+    pub feed_id: FeedId,
+    pub price: i64,
+    pub conf: u64,
+    pub exponent: i32,
     /// The timestamp of this price update in seconds
-    pub publish_time:      i64,
+    pub publish_time: i64,
     /// The timestamp of the previous price update. This field is intended to allow users to
     /// identify the single unique price update for any moment in time:
     /// for any time t, the unique update is the one such that prev_publish_time < t <= publish_time.
@@ -109,8 +100,8 @@ pub struct PriceFeedMessage {
     /// where the aggregation was unsuccesful. This problem will go away once all publishers have
     /// migrated over to a recent version of pyth-agent.
     pub prev_publish_time: i64,
-    pub ema_price:         i64,
-    pub ema_conf:          u64,
+    pub ema_price: i64,
+    pub ema_conf: u64,
 }
 
 #[cfg(feature = "quickcheck")]
@@ -140,14 +131,14 @@ impl Arbitrary for PriceFeedMessage {
 #[repr(C)]
 #[derive(Debug, Copy, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TwapMessage {
-    pub feed_id:           FeedId,
-    pub cumulative_price:  i128,
-    pub cumulative_conf:   u128,
-    pub num_down_slots:    u64,
-    pub exponent:          i32,
-    pub publish_time:      i64,
+    pub feed_id: FeedId,
+    pub cumulative_price: i128,
+    pub cumulative_conf: u128,
+    pub num_down_slots: u64,
+    pub exponent: i32,
+    pub publish_time: i64,
     pub prev_publish_time: i64,
-    pub publish_slot:      u64,
+    pub publish_slot: u64,
 }
 
 #[cfg(feature = "quickcheck")]
@@ -177,29 +168,23 @@ impl Arbitrary for TwapMessage {
 mod tests {
 
     use crate::{
-        messages::{
-            Message,
-            PriceFeedMessage,
-        },
+        messages::{Message, PriceFeedMessage},
         wire::Serializer,
     };
 
     // Test if additional payload to the end of a message is forward compatible
     #[test]
     fn test_forward_compatibility() {
-        use {
-            serde::Serialize,
-            std::iter,
-        };
+        use {serde::Serialize, std::iter};
         let msg = Message::PriceFeedMessage(PriceFeedMessage {
-            feed_id:           [1u8; 32],
-            price:             1,
-            conf:              1,
-            exponent:          1,
-            publish_time:      1,
+            feed_id: [1u8; 32],
+            price: 1,
+            conf: 1,
+            exponent: 1,
+            publish_time: 1,
             prev_publish_time: 1,
-            ema_price:         1,
-            ema_conf:          1,
+            ema_price: 1,
+            ema_conf: 1,
         });
         let mut buffer = Vec::new();
         let mut cursor = std::io::Cursor::new(&mut buffer);

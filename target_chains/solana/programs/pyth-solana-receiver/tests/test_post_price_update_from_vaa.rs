@@ -1,53 +1,27 @@
 use {
     common_test_utils::{
-        assert_treasury_balance,
-        setup_pyth_receiver,
-        ProgramTestFixtures,
-        WrongSetupOption,
+        assert_treasury_balance, setup_pyth_receiver, ProgramTestFixtures, WrongSetupOption,
         DEFAULT_GUARDIAN_SET_INDEX,
     },
     program_simulator::into_transaction_error,
     pyth_solana_receiver::{
         error::ReceiverError,
-        instruction::{
-            InitPriceUpdate,
-            PostUpdateAtomic,
-            SetDataSources,
-            SetFee,
-        },
-        sdk::{
-            deserialize_accumulator_update_data,
-            DEFAULT_TREASURY_ID,
-        },
+        instruction::{InitPriceUpdate, PostUpdateAtomic, SetDataSources, SetFee},
+        sdk::{deserialize_accumulator_update_data, DEFAULT_TREASURY_ID},
     },
     pyth_solana_receiver_sdk::{
         config::DataSource,
-        price_update::{
-            PriceUpdateV2,
-            VerificationLevel,
-        },
+        price_update::{PriceUpdateV2, VerificationLevel},
     },
     pythnet_sdk::{
         messages::Message,
         test_utils::{
-            create_accumulator_message,
-            create_dummy_price_feed_message,
-            create_dummy_twap_message,
-            trim_vaa_signatures,
-            DEFAULT_DATA_SOURCE,
-            SECONDARY_DATA_SOURCE,
+            create_accumulator_message, create_dummy_price_feed_message, create_dummy_twap_message,
+            trim_vaa_signatures, DEFAULT_DATA_SOURCE, SECONDARY_DATA_SOURCE,
         },
     },
-    solana_program::{
-        native_token::LAMPORTS_PER_SOL,
-        pubkey,
-        pubkey::Pubkey,
-    },
-    solana_sdk::{
-        rent::Rent,
-        signature::Keypair,
-        signer::Signer,
-    },
+    solana_program::{native_token::LAMPORTS_PER_SOL, pubkey, pubkey::Pubkey},
+    solana_sdk::{rent::Rent, signature::Keypair, signer::Signer},
 };
 
 pub const BRIDGE_ID: Pubkey = pubkey!("HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ");
@@ -270,7 +244,7 @@ async fn test_post_price_update_from_vaa() {
             SetDataSources::populate(
                 governance_authority.pubkey(),
                 vec![DataSource {
-                    chain:   SECONDARY_DATA_SOURCE.chain.into(),
+                    chain: SECONDARY_DATA_SOURCE.chain.into(),
                     emitter: Pubkey::from(DEFAULT_DATA_SOURCE.address.0),
                 }],
             ),
@@ -308,7 +282,7 @@ async fn test_post_price_update_from_vaa() {
             SetDataSources::populate(
                 governance_authority.pubkey(),
                 vec![DataSource {
-                    chain:   DEFAULT_DATA_SOURCE.chain.into(),
+                    chain: DEFAULT_DATA_SOURCE.chain.into(),
                     emitter: Pubkey::from(SECONDARY_DATA_SOURCE.address.0),
                 }],
             ),
@@ -345,7 +319,7 @@ async fn test_post_price_update_from_vaa() {
             SetDataSources::populate(
                 governance_authority.pubkey(),
                 vec![DataSource {
-                    chain:   DEFAULT_DATA_SOURCE.chain.into(),
+                    chain: DEFAULT_DATA_SOURCE.chain.into(),
                     emitter: Pubkey::from(DEFAULT_DATA_SOURCE.address.0),
                 }],
             ),

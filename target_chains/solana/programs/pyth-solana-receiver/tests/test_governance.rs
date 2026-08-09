@@ -1,34 +1,20 @@
 use {
-    common_test_utils::{
-        setup_pyth_receiver,
-        ProgramTestFixtures,
-        WrongSetupOption,
-    },
+    common_test_utils::{setup_pyth_receiver, ProgramTestFixtures, WrongSetupOption},
     program_simulator::into_transaction_error,
     pyth_solana_receiver::{
         error::ReceiverError,
         instruction::{
-            AcceptGovernanceAuthorityTransfer,
-            CancelGovernanceAuthorityTransfer,
-            RequestGovernanceAuthorityTransfer,
-            SetDataSources,
-            SetFee,
-            SetMinimumSignatures,
+            AcceptGovernanceAuthorityTransfer, CancelGovernanceAuthorityTransfer,
+            RequestGovernanceAuthorityTransfer, SetDataSources, SetFee, SetMinimumSignatures,
             SetWormholeAddress,
         },
     },
     pyth_solana_receiver_sdk::{
-        config::{
-            Config,
-            DataSource,
-        },
+        config::{Config, DataSource},
         pda::get_config_address,
     },
     pythnet_sdk::test_utils::SECONDARY_DATA_SOURCE,
-    solana_program::{
-        native_token::LAMPORTS_PER_SOL,
-        pubkey::Pubkey,
-    },
+    solana_program::{native_token::LAMPORTS_PER_SOL, pubkey::Pubkey},
     solana_sdk::signer::Signer,
 };
 
@@ -48,15 +34,15 @@ async fn test_governance() {
         .unwrap();
 
     let new_config = Config {
-        governance_authority:          new_governance_authority.pubkey(),
-        target_governance_authority:   None,
-        wormhole:                      Pubkey::new_unique(),
-        valid_data_sources:            vec![DataSource {
-            chain:   SECONDARY_DATA_SOURCE.chain.into(),
+        governance_authority: new_governance_authority.pubkey(),
+        target_governance_authority: None,
+        wormhole: Pubkey::new_unique(),
+        valid_data_sources: vec![DataSource {
+            chain: SECONDARY_DATA_SOURCE.chain.into(),
             emitter: Pubkey::from(SECONDARY_DATA_SOURCE.address.0),
         }],
         single_update_fee_in_lamports: LAMPORTS_PER_SOL,
-        minimum_signatures:            20,
+        minimum_signatures: 20,
     };
 
     // this authority is not allowed to do anything

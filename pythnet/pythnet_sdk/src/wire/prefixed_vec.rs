@@ -1,9 +1,9 @@
 use {
     borsh::{BorshDeserialize, BorshSerialize},
     serde::{
+        Deserialize, Serialize,
         de::DeserializeSeed,
         ser::{SerializeSeq, SerializeStruct},
-        Deserialize, Serialize,
     },
 };
 
