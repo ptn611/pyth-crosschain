@@ -13,8 +13,8 @@ import {
   TransactionBuilder,
 } from "@pythnetwork/solana-utils";
 import { AddressLookupTableAccount, ComputeBudgetProgram, Connection, PublicKey, TransactionError, TransactionInstruction, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
-import { DriftClient, getPythPullOraclePublicKey, isSetComputeUnitsIx, PriorityFeeSubscriber, TxSigAndSlot } from "@drift-labs/sdk";
-import { getFeedIdUint8Array } from "@drift-labs/sdk";
+import { DriftClient, getPythPullOraclePublicKey, isSetComputeUnitsIx, PriorityFeeSubscriber, TxSigAndSlot } from "@velocity-exchange/sdk";
+import { getFeedIdUint8Array } from "@velocity-exchange/sdk";
 import { PriceUpdateAccount } from "@pythnetwork/pyth-solana-receiver/lib/PythSolanaReceiver";
 import { Program } from "@coral-xyz/anchor";
 import { base64 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";

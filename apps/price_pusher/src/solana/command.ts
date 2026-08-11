@@ -18,7 +18,7 @@ import {
   searcherClient,
 } from "jito-ts/dist/sdk/block-engine/searcher";
 import express from 'express';
-import { AverageOverSlotsStrategy, BulkAccountLoader, DriftClient, PriorityFeeMethod, PriorityFeeSubscriber, WhileValidTxSender } from "@drift-labs/sdk";
+import { AverageOverSlotsStrategy, BulkAccountLoader, DriftClient, PriorityFeeMethod, PriorityFeeSubscriber, WhileValidTxSender } from "@velocity-exchange/sdk";
 
 export default {
   command: "solana",

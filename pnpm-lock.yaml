@@ -76,7 +76,7 @@ importers:
       '@coral-xyz/anchor':
         specifier: ^0.30.0
         version: 0.30.0(bufferutil@4.0.8)(encoding@0.1.13)(utf-8-validate@5.0.10)
-      '@drift-labs/sdk':
+      '@velocity-exchange/sdk':
         specifier: 2.100.0-beta.14
         version: 2.100.0-beta.14(bufferutil@4.0.8)(encoding@0.1.13)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.4.5)(utf-8-validate@5.0.10)
       '@pythnetwork/price-service-client':
@@ -730,7 +730,7 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@drift-labs/sdk@2.100.0-beta.14':
+  '@velocity-exchange/sdk@2.100.0-beta.14':
     resolution: {integrity: sha512-Dfwwf1s5eocVof4qp/+eL4sghpqizmePeKlIq4hhVGj4SdHUlyUsUGROaJWDL/21oSgJgswZTg1P/rXzDIfvUw==}
     engines: {node: '>=18'}
 
@@ -6791,7 +6791,7 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@drift-labs/sdk@2.100.0-beta.14(bufferutil@4.0.8)(encoding@0.1.13)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.4.5)(utf-8-validate@5.0.10)':
+  '@velocity-exchange/sdk@2.100.0-beta.14(bufferutil@4.0.8)(encoding@0.1.13)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.4.5)(utf-8-validate@5.0.10)':
     dependencies:
       '@coral-xyz/anchor': 0.28.0(bufferutil@4.0.8)(encoding@0.1.13)(utf-8-validate@5.0.10)
       '@coral-xyz/anchor-30': '@coral-xyz/anchor@0.30.1(bufferutil@4.0.8)(encoding@0.1.13)(utf-8-validate@5.0.10)'
