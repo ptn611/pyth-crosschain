@@ -54,7 +54,7 @@
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.30.0",
-    "@velocity-exchange/sdk": "2.100.0-beta.14",
+    "@velocity-exchange/sdk": "file:../../../protocol-v2/sdk",
     "@pythnetwork/price-service-client": "workspace:*",
     "@pythnetwork/price-service-sdk": "workspace:^",
     "@pythnetwork/pyth-solana-receiver": "workspace:*",
