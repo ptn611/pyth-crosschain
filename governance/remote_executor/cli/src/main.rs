@@ -14,12 +14,10 @@ use {
         anchor_lang::{
             AccountDeserialize,
             AnchorDeserialize,
-            AnchorSerialize,
             InstructionData as AnchorInstructionData,
             Owner,
             ToAccountMetas,
         },
-        solana_sdk::bpf_loader_upgradeable,
     },
     anyhow::Result,
     clap::Parser,
@@ -52,9 +50,10 @@ use {
             Keypair,
         },
         signer::Signer,
-        system_instruction::{self,},
         transaction::Transaction,
     },
+    solana_loader_v3_interface::instruction as bpf_loader_upgradeable_instruction,
+    solana_system_interface::instruction as system_instruction,
     std::str::FromStr,
     wormhole_solana::{
         instructions::{
@@ -168,11 +167,10 @@ fn main() -> Result<()> {
             let wormhole_config_data =
                 Config::try_from_slice(&rpc_client.get_account_data(&wormhole_config)?)?;
 
-            let payload = ExecutorPayload {
+            let payload = borsh::to_vec(&ExecutorPayload {
                 header:       GovernanceHeader::executor_governance_header(),
                 instructions: vec![],
-            }
-            .try_to_vec()?;
+            })?;
 
             let transfer_instruction = system_instruction::transfer(
                 &payer.pubkey(),
@@ -196,11 +194,10 @@ fn main() -> Result<()> {
             )
         }
         Action::GetTestPayload {} => {
-            let payload = ExecutorPayload {
+            let payload = borsh::to_vec(&ExecutorPayload {
                 header:       GovernanceHeader::executor_governance_header(),
                 instructions: vec![],
-            }
-            .try_to_vec()?;
+            })?;
             println!("Test payload : {:?}", hex::encode(payload));
             Ok(())
         }
@@ -220,14 +217,13 @@ fn main() -> Result<()> {
             program_id,
         } => {
             let mut instruction =
-                bpf_loader_upgradeable::set_upgrade_authority(&program_id, &current, Some(&new));
+                bpf_loader_upgradeable_instruction::set_upgrade_authority(&program_id, &current, Some(&new));
             instruction.accounts[2].is_signer = true; // Require signature of new authority for safety
             println!("New authority : {:}", instruction.accounts[2].pubkey);
-            let payload = ExecutorPayload {
+            let payload = borsh::to_vec(&ExecutorPayload {
                 header:       GovernanceHeader::executor_governance_header(),
                 instructions: vec![InstructionData::from(&instruction)],
-            }
-            .try_to_vec()?;
+            })?;
             println!("Set upgrade authority payload : {:?}", hex::encode(payload));
             Ok(())
         }
@@ -239,17 +235,16 @@ fn main() -> Result<()> {
             spill,
         } => {
             let instruction =
-                bpf_loader_upgradeable::upgrade(&program_id, &new_buffer, &authority, &spill);
+                bpf_loader_upgradeable_instruction::upgrade(&program_id, &new_buffer, &authority, &spill);
             println!("New buffer : {:}", instruction.accounts[2].pubkey);
             println!(
                 "Extra PGAS will be sent to : {:}",
                 instruction.accounts[3].pubkey
             );
-            let payload = ExecutorPayload {
+            let payload = borsh::to_vec(&ExecutorPayload {
                 header:       GovernanceHeader::executor_governance_header(),
                 instructions: vec![InstructionData::from(&instruction)],
-            }
-            .try_to_vec()?;
+            })?;
             println!("Upgrade program payload : {:?}", hex::encode(payload));
             Ok(())
         }
@@ -277,7 +272,7 @@ pub fn get_execute_instruction(
 ) -> Result<Instruction> {
     let anchor_vaa =
         AnchorVaa::try_deserialize(&mut rpc_client.get_account_data(posted_vaa_key)?.as_slice())?;
-    let emitter = Pubkey::new(&anchor_vaa.emitter_address);
+    let emitter = Pubkey::new_from_array(anchor_vaa.emitter_address);
 
     // First accounts from the anchor context
     let mut account_metas = ExecutePostedVaa::populate(&ID, payer_pubkey, &emitter, posted_vaa_key)

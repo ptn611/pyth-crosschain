@@ -10,8 +10,7 @@ use {
     },
     anchor_lang::{
         prelude::{AccountMeta, ProgramError, Pubkey, Rent, UpgradeableLoaderState},
-        solana_program::hash::Hash,
-        AccountDeserialize, AnchorDeserialize, AnchorSerialize,
+        AccountDeserialize, AnchorDeserialize,
         InstructionData as AnchorInstructionData, Key, Owner, ToAccountMetas,
     },
     solana_program_test::{
@@ -19,14 +18,14 @@ use {
     },
     solana_sdk::{
         account::Account,
-        bpf_loader_upgradeable,
+        hash::Hash,
         instruction::{Instruction, InstructionError},
         signature::Keypair,
         signer::Signer,
-        stake_history::Epoch,
-        system_instruction,
         transaction::{Transaction, TransactionError},
     },
+    solana_sdk_ids::bpf_loader_upgradeable,
+    solana_system_interface::instruction as system_instruction,
     std::{collections::HashMap, path::Path},
     wormhole_sdk::Chain,
     wormhole_solana::VAA,
@@ -85,14 +84,14 @@ impl ExecutorBench {
             data: program_vec,
             owner: bpf_loader_upgradeable::ID,
             executable: true,
-            rent_epoch: Epoch::default(),
+            rent_epoch: 0,
         };
         let programdata_account = Account {
             lamports: Rent::default().minimum_balance(programdata_vec.len()),
             data: programdata_vec,
             owner: bpf_loader_upgradeable::ID,
             executable: false,
-            rent_epoch: Epoch::default(),
+            rent_epoch: 0,
         };
 
         // Add both accounts to program test, now the program is deployed as upgradable
@@ -146,7 +145,7 @@ impl ExecutorBench {
             instructions: instructions.iter().map(InstructionData::from).collect(),
         };
 
-        let payload_bytes = payload.try_to_vec().unwrap();
+        let payload_bytes = borsh::to_vec(&payload).unwrap();
 
         let vaa = AnchorVaa {
             magic: *vaa_magic,
@@ -166,7 +165,7 @@ impl ExecutorBench {
 
         *self.seqno.entry(*emitter).or_insert(0) += 1;
 
-        let vaa_bytes = vaa.try_to_vec().unwrap();
+        let vaa_bytes = borsh::to_vec(&vaa).unwrap();
 
         let data: Vec<u8> = match validity {
             VaaAttack::WrongData => (0..vaa_bytes.len()).map(|_| rand::random::<u8>()).collect(),
@@ -178,7 +177,7 @@ impl ExecutorBench {
             data,
             owner,
             executable: false,
-            rent_epoch: Epoch::default(),
+            rent_epoch: 0,
         };
 
         let vaa_pubkey = Pubkey::new_unique();
@@ -269,7 +268,7 @@ impl ExecutorSimulator {
         let mut account_metas = crate::accounts::ExecutePostedVaa::populate(
             &self.program_id,
             &self.payer.pubkey(),
-            &Pubkey::new(&posted_vaa_data.emitter_address),
+            &Pubkey::new_from_array(posted_vaa_data.emitter_address),
             posted_vaa_address,
         )
         .to_account_metas(None);

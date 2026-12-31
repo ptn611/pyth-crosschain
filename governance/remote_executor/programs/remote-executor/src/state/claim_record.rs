@@ -1,13 +1,7 @@
-use anchor_lang::{
-    account,
-    prelude::{
-        borsh::BorshSchema,
-        *,
-    },
-};
+use anchor_lang::{account, prelude::*};
 
 #[account]
-#[derive(Default, BorshSchema)]
+#[derive(Default)]
 /// This struct records
 pub struct ClaimRecord {
     pub sequence: u64,

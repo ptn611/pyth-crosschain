@@ -5,11 +5,7 @@ use {
         solana_program::instruction::Instruction,
     },
     boolinator::Boolinator,
-    std::{
-        io::ErrorKind,
-        mem::size_of,
-        ops::Deref,
-    },
+    std::ops::Deref,
     wormhole_sdk::Chain,
 };
 
@@ -23,12 +19,14 @@ pub struct ExecutorPayload {
 }
 
 #[derive(AnchorDeserialize, AnchorSerialize, PartialEq, Eq, Debug)]
+#[borsh(use_discriminant = true)]
 pub enum Module {
     Executor = 0,
     Target,
 }
 
 #[derive(AnchorDeserialize, AnchorSerialize, PartialEq, Eq, Debug)]
+#[borsh(use_discriminant = true)]
 pub enum Action {
     ExecutePostedVaa = 0,
 }
@@ -67,16 +65,14 @@ pub struct BigEndianU16 {
 }
 
 impl AnchorDeserialize for BigEndianU16 {
-    fn deserialize(buf: &mut &[u8]) -> std::result::Result<BigEndianU16, std::io::Error> {
-        if buf.len() < size_of::<u16>() {
-            return Err(std::io::Error::new(
-                ErrorKind::InvalidInput,
-                "Unexpected length of input",
-            ));
-        }
-        let res = u16::from_be_bytes(buf[..size_of::<u16>()].try_into().unwrap());
-        *buf = &buf[size_of::<u16>()..];
-        Ok(BigEndianU16 { value: res })
+    fn deserialize_reader<R: std::io::Read>(
+        reader: &mut R,
+    ) -> std::result::Result<BigEndianU16, std::io::Error> {
+        let mut buf = [0u8; 2];
+        reader.read_exact(&mut buf)?;
+        Ok(BigEndianU16 {
+            value: u16::from_be_bytes(buf),
+        })
     }
 }
 
@@ -157,14 +153,18 @@ impl ExecutorPayload {
     const ACTION: Action = Action::ExecutePostedVaa;
 
     pub fn check_header(&self) -> Result<()> {
-        (self.header.magic_number == MAGIC_NUMBER)
-            .ok_or(error!(ExecutorError::GovernanceHeaderInvalidMagicNumber))?;
-        (self.header.module == ExecutorPayload::MODULE)
-            .ok_or(error!(ExecutorError::GovernanceHeaderInvalidModule))?;
-        (self.header.action == ExecutorPayload::ACTION)
-            .ok_or(error!(ExecutorError::GovernanceHeaderInvalidAction))?;
-        (Chain::from(self.header.chain.value) == Chain::Pythnet)
-            .ok_or(error!(ExecutorError::GovernanceHeaderInvalidReceiverChain))
+        Boolinator::ok_or_else(self.header.magic_number == MAGIC_NUMBER, || {
+            error!(ExecutorError::GovernanceHeaderInvalidMagicNumber)
+        })?;
+        Boolinator::ok_or_else(self.header.module == ExecutorPayload::MODULE, || {
+            error!(ExecutorError::GovernanceHeaderInvalidModule)
+        })?;
+        Boolinator::ok_or_else(self.header.action == ExecutorPayload::ACTION, || {
+            error!(ExecutorError::GovernanceHeaderInvalidAction)
+        })?;
+        Boolinator::ok_or_else(Chain::from(self.header.chain.value) == Chain::Pythnet, || {
+            error!(ExecutorError::GovernanceHeaderInvalidReceiverChain)
+        })
     }
 }
 
@@ -180,7 +180,6 @@ pub mod tests {
         anchor_lang::{
             prelude::Pubkey,
             AnchorDeserialize,
-            AnchorSerialize,
         },
     };
 
@@ -194,7 +193,7 @@ pub mod tests {
 
         assert!(payload.check_header().is_ok());
 
-        let payload_bytes = payload.try_to_vec().unwrap();
+        let payload_bytes = borsh::to_vec(&payload).unwrap();
         assert_eq!(payload_bytes, vec![80, 84, 71, 77, 0, 0, 0, 26, 0, 0, 0, 0]);
 
         let deserialized_payload =
@@ -218,7 +217,7 @@ pub mod tests {
 
         assert!(payload.check_header().is_ok());
 
-        let payload_bytes = payload.try_to_vec().unwrap();
+        let payload_bytes = borsh::to_vec(&payload).unwrap();
         assert_eq!(
             payload_bytes[..12],
             vec![80, 84, 71, 77, 0, 0, 0, 26, 1, 0, 0, 0]

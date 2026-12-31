@@ -14,9 +14,9 @@ use {
     solana_sdk::{
         instruction::InstructionError,
         native_token::LAMPORTS_PER_SOL,
-        system_instruction::transfer,
         transaction::TransactionError,
     },
+    solana_system_interface::instruction::transfer,
 };
 
 #[tokio::test]

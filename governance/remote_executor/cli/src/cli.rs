@@ -4,10 +4,8 @@ use {
         Parser,
         Subcommand,
     },
-    solana_sdk::{
-        commitment_config::CommitmentConfig,
-        pubkey::Pubkey,
-    },
+    solana_commitment_config::CommitmentConfig,
+    solana_sdk::pubkey::Pubkey,
 };
 
 #[derive(Parser, Debug)]

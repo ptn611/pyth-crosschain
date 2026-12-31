@@ -21,8 +21,8 @@ use {
         native_token::LAMPORTS_PER_SOL,
         signature::Keypair,
         signer::Signer,
-        system_instruction::transfer,
     },
+    solana_system_interface::instruction::transfer,
 };
 
 #[tokio::test]
