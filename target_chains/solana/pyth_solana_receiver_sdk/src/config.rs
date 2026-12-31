@@ -24,11 +24,8 @@ impl Config {
 #[cfg(test)]
 pub mod tests {
     use {
-        super::DataSource,
-        crate::config::Config,
-        anchor_lang::solana_program::pubkey::Pubkey,
+        super::DataSource, crate::config::Config, anchor_lang::solana_program::pubkey::Pubkey,
         anchor_lang::Discriminator,
-
     };
 
     #[test]
