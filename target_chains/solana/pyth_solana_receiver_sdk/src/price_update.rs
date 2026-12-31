@@ -219,7 +219,7 @@ pub mod tests {
     fn check_size() {
         let price_update = PriceUpdateV2 {
             write_authority: Pubkey::default(),
-            verification_level: VerificationLevel::Full,
+            verification_level: VerificationLevel::Partial { num_signatures: 0 },
             price_message: PriceFeedMessage {
                 feed_id: [0; 32],
                 price: 0,
