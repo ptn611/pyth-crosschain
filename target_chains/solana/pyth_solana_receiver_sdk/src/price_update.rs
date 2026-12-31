@@ -210,15 +210,31 @@ pub mod tests {
             error::GetPriceError,
             price_update::{Price, PriceUpdateV2, VerificationLevel},
         },
-        anchor_lang::solana_program::{borsh0_10, clock::Clock, pubkey::Pubkey},
+        anchor_lang::solana_program::{clock::Clock, pubkey::Pubkey},
         anchor_lang::Discriminator,
+
         pythnet_sdk::messages::PriceFeedMessage,
     };
 
     #[test]
     fn check_size() {
+        let price_update = PriceUpdateV2 {
+            write_authority: Pubkey::default(),
+            verification_level: VerificationLevel::Full,
+            price_message: PriceFeedMessage {
+                feed_id: [0; 32],
+                price: 0,
+                conf: 0,
+                exponent: 0,
+                publish_time: 0,
+                prev_publish_time: 0,
+                ema_price: 0,
+                ema_conf: 0,
+            },
+            posted_slot: 0,
+        };
         assert!(
-            PriceUpdateV2::discriminator().len() + borsh0_10::get_packed_len::<PriceUpdateV2>()
+            PriceUpdateV2::DISCRIMINATOR.len() + borsh::to_vec(&price_update).unwrap().len()
                 == PriceUpdateV2::LEN
         );
     }
