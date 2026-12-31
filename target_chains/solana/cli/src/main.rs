@@ -8,24 +8,22 @@ use {
     borsh::BorshDeserialize,
     clap::Parser,
     cli::{Action, Cli},
-    pyth_solana_receiver::sdk::{
-        deserialize_accumulator_update_data, get_random_treasury_id, VAA_SPLIT_INDEX,
-    },
+    pyth_solana_receiver::sdk::{deserialize_accumulator_update_data, VAA_SPLIT_INDEX},
     pyth_solana_receiver_sdk::config::DataSource,
     pythnet_sdk::wire::v1::MerklePriceUpdate,
     serde_wormhole::RawMessage,
     solana_client::{rpc_client::RpcClient, rpc_config::RpcSendTransactionConfig},
+    solana_commitment_config::CommitmentConfig,
+    solana_compute_budget_interface::ComputeBudgetInstruction,
     solana_sdk::{
-        commitment_config::CommitmentConfig,
-        compute_budget::ComputeBudgetInstruction,
         instruction::Instruction,
         pubkey::Pubkey,
         rent::Rent,
         signature::{read_keypair_file, Keypair},
         signer::Signer,
-        system_instruction,
         transaction::Transaction,
     },
+    solana_system_interface::instruction as system_instruction,
     wormhole_core_bridge_solana::sdk::{WriteEncodedVaaArgs, VAA_START},
     wormhole_sdk::{
         vaa::{Body, Header},
@@ -227,7 +225,6 @@ pub fn process_post_price_update_atomic(
         header.guardian_set_index,
         serde_wormhole::to_vec(&(header, body)).unwrap(),
         merkle_price_update.clone(),
-        get_random_treasury_id(),
     );
 
     process_transaction(
@@ -421,7 +418,6 @@ pub fn process_write_encoded_vaa_and_post_price_update(
         encoded_vaa_keypair.pubkey(),
         price_update_keypair.pubkey(),
         merkle_price_update.clone(),
-        get_random_treasury_id(),
     );
 
     // 2nd transaction

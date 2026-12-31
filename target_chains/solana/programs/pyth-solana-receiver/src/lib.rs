@@ -17,10 +17,7 @@ use {
             v1::{WormholeMessage, WormholePayload},
         },
     },
-    solana_program::{
-        keccak, program_memory::sol_memcpy, pubkey, secp256k1_recover::secp256k1_recover,
-        system_instruction,
-    },
+    solana_program::{keccak, pubkey, secp256k1_recover::secp256k1_recover},
     wormhole_core_bridge_solana::{
         sdk::{legacy::AccountVariant, VaaAccount},
         state::GuardianSet,
@@ -427,7 +424,7 @@ fn verify_guardian_signature(
         let hashed = keccak::hash(&pubkey.to_bytes());
 
         let mut eth_pubkey = [0; 20];
-        sol_memcpy(&mut eth_pubkey, &hashed.0[12..], 20);
+        eth_pubkey.copy_from_slice(&hashed.to_bytes()[12..]);
 
         eth_pubkey
     };

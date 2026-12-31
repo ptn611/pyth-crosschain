@@ -34,7 +34,7 @@ pub mod pyth_push_oracle {
         shard_id: u16,
         feed_id: FeedId,
     ) -> Result<()> {
-        let cpi_program = ctx.accounts.pyth_solana_receiver.to_account_info().clone();
+        let cpi_program = ctx.accounts.pyth_solana_receiver.key();
         let cpi_accounts = InitPriceUpdate {
             payer: ctx.accounts.payer.to_account_info().clone(),
             price_update_account: ctx.accounts.price_feed_account.to_account_info().clone(),
@@ -45,7 +45,7 @@ pub mod pyth_push_oracle {
         let seeds = &[
             &shard_id.to_le_bytes(),
             feed_id.as_ref(),
-            &[*ctx.bumps.get("price_feed_account").unwrap()],
+            &[ctx.bumps.price_feed_account],
         ];
         let signer_seeds = &[&seeds[..]];
         let cpi_context = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer_seeds);
@@ -61,7 +61,7 @@ pub mod pyth_push_oracle {
         shard_id: u16,
         feed_id: FeedId,
     ) -> Result<()> {
-        let cpi_program = ctx.accounts.pyth_solana_receiver.to_account_info().clone();
+        let cpi_program = ctx.accounts.pyth_solana_receiver.key();
         let cpi_accounts = PostUpdate {
             payer: ctx.accounts.payer.to_account_info().clone(),
             encoded_vaa: ctx.accounts.encoded_vaa.to_account_info().clone(),
@@ -72,7 +72,7 @@ pub mod pyth_push_oracle {
         let seeds = &[
             &shard_id.to_le_bytes(),
             feed_id.as_ref(),
-            &[*ctx.bumps.get("price_feed_account").unwrap()],
+            &[ctx.bumps.price_feed_account],
         ];
         let signer_seeds = &[&seeds[..]];
         let cpi_context = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer_seeds);
