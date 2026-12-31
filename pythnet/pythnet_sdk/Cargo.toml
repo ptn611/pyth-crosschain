@@ -40,8 +40,8 @@ proc-macro2 = {version = "1.0.79", optional = true}
 base64 = "0.21.0"
 rand = "0.7.0"
 serde_json = "1.0.96"
-solana-client = ">=1.13.6"
-solana-sdk = ">=1.13.6"
+solana-client = "3"
+solana-sdk = "3"
 proptest = "1.1.0"
 
 [package.metadata.docs.rs]
