@@ -144,7 +144,7 @@ pub mod pyth_lazer_solana_contract {
     ) -> Result<VerifiedMessage> {
         system_program::transfer(
             CpiContext::new(
-                ctx.accounts.system_program.to_account_info(),
+                ctx.accounts.system_program.key(),
                 system_program::Transfer {
                     from: ctx.accounts.payer.to_account_info(),
                     to: ctx.accounts.treasury.to_account_info(),
