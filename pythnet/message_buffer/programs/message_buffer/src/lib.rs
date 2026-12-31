@@ -24,7 +24,7 @@ pub mod message_buffer {
     pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
         require_keys_neq!(ctx.accounts.admin.key(), Pubkey::default());
         let whitelist = &mut ctx.accounts.whitelist;
-        whitelist.bump = *ctx.bumps.get("whitelist").unwrap();
+        whitelist.bump = ctx.bumps.whitelist;
         whitelist.admin = ctx.accounts.admin.key();
         Ok(())
     }
@@ -76,7 +76,7 @@ pub mod message_buffer {
     ///     - handle updates ("paging/batches of messages")
     ///
     pub fn put_all<'info>(
-        ctx: Context<'_, '_, '_, 'info, PutAll<'info>>,
+        ctx: Context<'info, PutAll<'info>>,
         base_account_key: Pubkey,
         messages: Vec<Vec<u8>>,
     ) -> Result<()> {
@@ -96,7 +96,7 @@ pub mod message_buffer {
     ///                           `MessageBuffer` PDA. `target_size`
     ///                           must be >= HEADER_LEN && <= 10240
     pub fn create_buffer<'info>(
-        ctx: Context<'_, '_, '_, 'info, CreateBuffer<'info>>,
+        ctx: Context<'info, CreateBuffer<'info>>,
         allowed_program_auth: Pubkey,
         base_account_key: Pubkey,
         target_size: u32,
@@ -116,7 +116,7 @@ pub mod message_buffer {
     ///                           `MessageBuffer` PDA. If increasing the size,
     ///                           max delta of current_size & target_size is 10240
     pub fn resize_buffer<'info>(
-        ctx: Context<'_, '_, '_, 'info, ResizeBuffer<'info>>,
+        ctx: Context<'info, ResizeBuffer<'info>>,
         allowed_program_auth: Pubkey,
         base_account_key: Pubkey,
         target_size: u32,
@@ -134,7 +134,7 @@ pub mod message_buffer {
     ///                           `MessageBuffer` is derived from
     ///                           (e.g. pyth price account)
     pub fn delete_buffer<'info>(
-        ctx: Context<'_, '_, '_, 'info, DeleteBuffer<'info>>,
+        ctx: Context<'info, DeleteBuffer<'info>>,
         allowed_program_auth: Pubkey,
         base_account_key: Pubkey,
     ) -> Result<()> {

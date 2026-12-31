@@ -8,7 +8,7 @@ use {
 };
 
 pub fn delete_buffer<'info>(
-    _ctx: Context<'_, '_, '_, 'info, DeleteBuffer<'info>>,
+    _ctx: Context<'info, DeleteBuffer<'info>>,
     _allowed_program_auth: Pubkey,
     _base_account_key: Pubkey,
 ) -> Result<()> {

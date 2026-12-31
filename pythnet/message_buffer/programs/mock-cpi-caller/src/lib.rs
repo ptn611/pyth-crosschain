@@ -15,7 +15,7 @@ pub mod mock_cpi_caller {
 
     /// Creates a `PriceAccount` with the given parameters
     pub fn add_price<'info>(
-        ctx: Context<'_, '_, '_, 'info, AddPrice<'info>>,
+        ctx: Context<'info, AddPrice<'info>>,
         params: AddPriceParams,
     ) -> Result<()> {
         instructions::add_price(ctx, params)
@@ -23,7 +23,7 @@ pub mod mock_cpi_caller {
 
     /// Updates a `PriceAccount` with the given parameters
     pub fn update_price<'info>(
-        ctx: Context<'_, '_, '_, 'info, UpdatePrice<'info>>,
+        ctx: Context<'info, UpdatePrice<'info>>,
         params: UpdatePriceParams,
     ) -> Result<()> {
         instructions::update_price(ctx, params)
@@ -31,7 +31,7 @@ pub mod mock_cpi_caller {
 
     /// num_messages is the number of 1kb messages to send to the CPI
     pub fn cpi_max_test<'info>(
-        ctx: Context<'_, '_, '_, 'info, UpdatePrice<'info>>,
+        ctx: Context<'info, UpdatePrice<'info>>,
         params: UpdatePriceParams,
         msg_sizes: Vec<u16>,
     ) -> Result<()> {

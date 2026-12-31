@@ -120,7 +120,7 @@ impl MessageBuffer {
 mod test {
     use {
         super::*,
-        anchor_lang::solana_program::keccak::hashv,
+        solana_keccak_hasher::hashv,
         bytemuck::bytes_of_mut,
         std::{
             io::Write,

@@ -13,7 +13,7 @@ use {
 };
 
 pub fn cpi_max_test<'info>(
-    ctx: Context<'_, '_, '_, 'info, UpdatePrice<'info>>,
+    ctx: Context<'info, UpdatePrice<'info>>,
     params: UpdatePriceParams,
     msg_sizes: Vec<u16>,
 ) -> Result<()> {

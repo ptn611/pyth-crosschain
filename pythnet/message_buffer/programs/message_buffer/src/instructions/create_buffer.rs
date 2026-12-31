@@ -19,7 +19,7 @@ use {
 };
 
 pub fn create_buffer<'info>(
-    ctx: Context<'_, '_, '_, 'info, CreateBuffer<'info>>,
+    ctx: Context<'info, CreateBuffer<'info>>,
     allowed_program_auth: Pubkey,
     base_account_key: Pubkey,
     target_size: u32,
@@ -121,7 +121,7 @@ impl<'info> CreateBuffer<'info> {
         if new_account_info.lamports() < target_rent {
             system_program::transfer(
                 CpiContext::new_with_signer(
-                    system_program.to_account_info(),
+                    system_program.key(),
                     Transfer {
                         from: payer.to_account_info(),
                         to:   new_account_info.to_account_info(),
@@ -134,7 +134,7 @@ impl<'info> CreateBuffer<'info> {
 
         system_program::allocate(
             CpiContext::new_with_signer(
-                system_program.to_account_info(),
+                system_program.key(),
                 Allocate {
                     account_to_allocate: new_account_info.to_account_info(),
                 },
@@ -145,7 +145,7 @@ impl<'info> CreateBuffer<'info> {
 
         system_program::assign(
             CpiContext::new_with_signer(
-                system_program.to_account_info(),
+                system_program.key(),
                 Assign {
                     account_to_assign: new_account_info.to_account_info(),
                 },

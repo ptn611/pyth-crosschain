@@ -17,15 +17,15 @@ default = []
 test-bpf = []
 
 [dependencies]
-anchor-lang = "0.27.0"
+anchor-lang = "1.2"
+solana-sha256-hasher = "3"
 message_buffer = { path = "../message_buffer", features = ["cpi"] }
 # needed for the new #[account(zero_copy)] in anchor 0.27.0
 bytemuck = { version = "1.4.0", features = ["derive", "min_const_generics"]}
 
 [dev-dependencies]
-solana-sdk = "1.14.16"
-solana-program-test = "1.14.16"
-solana-validator = "1.14.16"
+solana-sdk = "3"
+solana-program-test = { version = "3", features = ["agave-unstable-api"] }
 assert_matches = "1.4.0"
-solana-logger = "1.14.16"
+solana-logger = "1.16.20"
 byteorder = "1.4.3"

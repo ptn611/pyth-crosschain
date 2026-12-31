@@ -1,4 +1,4 @@
-use anchor_lang::solana_program::hash::hashv;
+use solana_sha256_hasher::hashv;
 pub use {
     add_price::*,
     cpi_max_test::*,

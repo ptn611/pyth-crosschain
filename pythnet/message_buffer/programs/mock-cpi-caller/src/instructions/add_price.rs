@@ -1,3 +1,4 @@
+use anchor_lang::prelude::borsh;
 use {
     crate::{
         instructions::{
@@ -26,7 +27,7 @@ use {
 };
 
 pub fn add_price<'info>(
-    ctx: Context<'_, '_, '_, 'info, AddPrice<'info>>,
+    ctx: Context<'info, AddPrice<'info>>,
     params: AddPriceParams,
 ) -> Result<()> {
     let mut inputs: Vec<Vec<u8>> = vec![];
@@ -58,7 +59,7 @@ pub fn add_price<'info>(
 impl<'info> AddPrice<'info> {
     /// Invoke message_buffer::put_all ix cpi call using solana
     pub fn emit_messages(
-        ctx: Context<'_, '_, '_, 'info, AddPrice<'info>>,
+        ctx: Context<'info, AddPrice<'info>>,
         inputs: Vec<Vec<u8>>,
     ) -> anchor_lang::Result<()> {
         let mut accounts = vec![
@@ -74,14 +75,13 @@ impl<'info> AddPrice<'info> {
         let create_inputs_ix = anchor_lang::solana_program::instruction::Instruction {
             program_id: ctx.accounts.message_buffer_program.key(),
             accounts,
-            data: (
+            data: borsh::to_vec(&(
                 //anchor ix discriminator/identifier
                 sighash("global", ACCUMULATOR_UPDATER_IX_NAME),
                 ctx.accounts.pyth_price_account.key(),
                 inputs,
-            )
-                .try_to_vec()
-                .unwrap(),
+            ))
+            .unwrap(),
         };
         let account_infos = &mut ctx.accounts.to_account_infos();
         account_infos.extend_from_slice(ctx.remaining_accounts);

@@ -1,3 +1,4 @@
+use anchor_lang::prelude::borsh;
 use {
     crate::{
         instructions::{
@@ -56,7 +57,7 @@ pub struct UpdatePrice<'info> {
 /// Updates the mock pyth price account and calls accumulator-updater
 /// update_inputs ix
 pub fn update_price<'info>(
-    ctx: Context<'_, '_, '_, 'info, UpdatePrice<'info>>,
+    ctx: Context<'info, UpdatePrice<'info>>,
     params: UpdatePriceParams,
 ) -> Result<()> {
     let mut inputs = vec![];
@@ -82,7 +83,7 @@ pub fn update_price<'info>(
 impl<'info> UpdatePrice<'info> {
     /// Invoke message_buffer::put_all ix cpi call
     pub fn emit_messages(
-        ctx: Context<'_, '_, '_, 'info, UpdatePrice<'info>>,
+        ctx: Context<'info, UpdatePrice<'info>>,
         values: Vec<Vec<u8>>,
     ) -> anchor_lang::Result<()> {
         let mut accounts = vec![
@@ -98,14 +99,13 @@ impl<'info> UpdatePrice<'info> {
         let update_inputs_ix = anchor_lang::solana_program::instruction::Instruction {
             program_id: ctx.accounts.message_buffer_program.key(),
             accounts,
-            data: (
+            data: borsh::to_vec(&(
                 //anchor ix discriminator/identifier
                 sighash("global", ACCUMULATOR_UPDATER_IX_NAME),
                 ctx.accounts.pyth_price_account.key(),
                 values,
-            )
-                .try_to_vec()
-                .unwrap(),
+            ))
+            .unwrap(),
         };
         let account_infos = &mut ctx.accounts.to_account_infos();
         account_infos.extend_from_slice(ctx.remaining_accounts);

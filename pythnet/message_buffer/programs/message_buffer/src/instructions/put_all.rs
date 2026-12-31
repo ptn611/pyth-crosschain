@@ -8,7 +8,7 @@ use {
 
 
 pub fn put_all<'info>(
-    ctx: Context<'_, '_, '_, 'info, PutAll<'info>>,
+    ctx: Context<'info, PutAll<'info>>,
     _base_account_key: Pubkey,
     messages: Vec<Vec<u8>>,
 ) -> Result<()> {

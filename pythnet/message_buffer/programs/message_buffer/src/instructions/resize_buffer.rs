@@ -10,7 +10,7 @@ use {
 
 
 pub fn resize_buffer<'info>(
-    ctx: Context<'_, '_, '_, 'info, ResizeBuffer<'info>>,
+    ctx: Context<'info, ResizeBuffer<'info>>,
     allowed_program_auth: Pubkey,
     _base_account_key: Pubkey,
     target_size: u32,
