@@ -17,7 +17,7 @@ default = []
 pythtest = []
 
 [dependencies]
-anchor-lang = { version = "1.2", features = ["init-if-needed"] }
+anchor-lang = { version = "1.2", default-features = false, features = ["init-if-needed", "solana-v4"] }
 wormhole-solana = { path = "../../../../target_chains/solana/crates/wormhole-solana" }
 wormhole-sdk = { git = "https://github.com/wormhole-foundation/wormhole", tag = "v2.17.1" }
 serde_wormhole = { git = "https://github.com/wormhole-foundation/wormhole", tag = "v2.17.1"}

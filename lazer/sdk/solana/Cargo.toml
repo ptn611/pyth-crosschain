@@ -11,4 +11,4 @@ solana-program = "3"
 bytemuck = { version = "1.4.0", features = ["derive"] }
 byteorder = "1.4.3"
 thiserror = "1.0"
-anchor-lang = "1.2"
+anchor-lang = { version = "1.2", default-features = false, features = ["solana-v4"] }

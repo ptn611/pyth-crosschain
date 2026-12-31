@@ -17,7 +17,7 @@ default = []
 test-bpf = []
 
 [dependencies]
-anchor-lang = "1.2"
+anchor-lang = { version = "1.2", default-features = false, features = ["solana-v4"] }
 solana-sha256-hasher = "3"
 message_buffer = { path = "../message_buffer", features = ["cpi"] }
 # needed for the new #[account(zero_copy)] in anchor 0.27.0
