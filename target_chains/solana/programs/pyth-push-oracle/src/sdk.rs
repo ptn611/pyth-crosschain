@@ -1,7 +1,6 @@
 use {
     crate::{accounts, instruction, PostUpdateParams, ID},
     anchor_lang::{prelude::*, system_program, InstructionData},
-    pyth_solana_receiver_sdk::pda::{get_config_address, get_treasury_address},
     pythnet_sdk::{messages::FeedId, wire::v1::MerklePriceUpdate},
     solana_program::instruction::Instruction,
 };

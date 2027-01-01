@@ -132,7 +132,7 @@ pub struct InitPriceFeed<'info> {
     pub pyth_solana_receiver: Program<'info, PythSolanaReceiver>,
     /// CHECK: This account's seeds are checked
     #[account(mut, seeds = [&shard_id.to_le_bytes(), &feed_id], bump)]
-    pub price_feed_account: AccountInfo<'info>,
+    pub price_feed_account: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
@@ -143,9 +143,9 @@ pub struct UpdatePriceFeed<'info> {
     pub payer: Signer<'info>,
     pub pyth_solana_receiver: Program<'info, PythSolanaReceiver>,
     /// CHECK: Checked by CPI into the Pyth Solana Receiver
-    pub encoded_vaa: AccountInfo<'info>,
+    pub encoded_vaa: UncheckedAccount<'info>,
     /// CHECK: This account's seeds are checked
     #[account(mut, seeds = [&shard_id.to_le_bytes(), &feed_id], bump)]
-    pub price_feed_account: AccountInfo<'info>,
+    pub price_feed_account: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }

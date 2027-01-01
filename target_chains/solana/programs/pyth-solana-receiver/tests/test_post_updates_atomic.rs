@@ -7,10 +7,7 @@ use {
     pyth_solana_receiver::{
         error::ReceiverError,
         instruction::{InitPriceUpdate, PostUpdateAtomic},
-        sdk::{
-            deserialize_accumulator_update_data, get_guardian_set_address, DEFAULT_TREASURY_ID,
-            SECONDARY_TREASURY_ID,
-        },
+        sdk::{deserialize_accumulator_update_data, get_guardian_set_address, DEFAULT_TREASURY_ID},
     },
     pyth_solana_receiver_sdk::price_update::{PriceUpdateV2, VerificationLevel},
     pythnet_sdk::{
@@ -21,7 +18,7 @@ use {
     },
     serde_wormhole::RawMessage,
     solana_program::{pubkey, pubkey::Pubkey},
-    solana_sdk::{rent::Rent, signature::Keypair, signer::Signer},
+    solana_sdk::{signature::Keypair, signer::Signer},
     wormhole_sdk::Vaa,
 };
 

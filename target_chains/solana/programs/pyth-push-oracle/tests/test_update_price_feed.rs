@@ -17,7 +17,7 @@ use {
         },
     },
     solana_program::{pubkey, pubkey::Pubkey},
-    solana_sdk::{rent::Rent, signer::Signer},
+    solana_sdk::signer::Signer,
 };
 
 const DEFAULT_SHARD: u16 = 0;

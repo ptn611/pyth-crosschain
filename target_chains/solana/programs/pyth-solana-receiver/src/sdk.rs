@@ -3,14 +3,16 @@ use {
     anchor_lang::{prelude::*, system_program, InstructionData},
     pyth_solana_receiver_sdk::{
         config::{Config, DataSource},
-        pda::{get_config_address, get_treasury_address},
+        pda::get_config_address,
         PostUpdateAtomicParams, PostUpdateParams,
     },
     pythnet_sdk::wire::v1::{AccumulatorUpdateData, MerklePriceUpdate, Proof},
-    rand::Rng,
     solana_program::instruction::Instruction,
     wormhole_core_bridge_solana::state::GuardianSet,
 };
+
+#[cfg(not(target_os = "solana"))]
+use rand::Rng;
 
 /**
  * This constant is used to efficiently pack transactions when writing an encoded Pyth VAA to the Wormhole contract.
@@ -311,6 +313,7 @@ pub fn deserialize_accumulator_update_data(
     }
 }
 
+#[cfg(not(target_os = "solana"))]
 pub fn get_random_treasury_id() -> u8 {
     rand::thread_rng().r#gen()
 }

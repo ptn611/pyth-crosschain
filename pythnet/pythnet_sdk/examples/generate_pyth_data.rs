@@ -4,6 +4,7 @@
 // #![feature(proc_macro_hygiene)]
 
 use {
+    base64::{engine::general_purpose::STANDARD, Engine as _},
     pythnet_sdk::pythnet::PYTH_PID,
     serde_json::json,
     solana_client::rpc_client::RpcClient,
@@ -43,7 +44,7 @@ fn main() {
                         "account": {
                             "lamports": account.lamports,
                             "data": [
-                                base64::encode(&account.data),
+                                STANDARD.encode(&account.data),
                                 "base64"
                             ],
                             "owner": account.owner.to_string(),
@@ -70,7 +71,7 @@ fn main() {
                 "account": {
                     "lamports": wormhole_account.lamports,
                     "data": [
-                        base64::encode(&wormhole_account.data),
+                        STANDARD.encode(&wormhole_account.data),
                         "base64"
                     ],
                     "owner": wormhole_account.owner.to_string(),
@@ -95,7 +96,7 @@ fn main() {
                 "account": {
                     "lamports": pyth_account.lamports,
                     "data": [
-                        base64::encode(&pyth_account.data),
+                        STANDARD.encode(&pyth_account.data),
                         "base64"
                     ],
                     "owner": pyth_account.owner.to_string(),
@@ -111,7 +112,7 @@ fn main() {
     // Write names of AccumulatorState accounts to pdas.txt
     {
         let mut file = std::fs::File::create("pdas.txt").unwrap();
-        for i in (0..10_000u32) {
+        for i in 0..10_000u32 {
             let (accumulator_account, _) = Pubkey::find_program_address(
                 &[b"AccumulatorState", &PYTH_PID, &i.to_be_bytes()],
                 &Pubkey::default(),

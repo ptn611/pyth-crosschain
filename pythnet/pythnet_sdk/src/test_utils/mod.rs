@@ -11,7 +11,6 @@ use {
             },
         },
     },
-    anchor_lang::solana_program::{pubkey, pubkey::Pubkey},
     byteorder::BigEndian,
     libsecp256k1::{Message as libsecp256k1Message, PublicKey, RecoveryId, SecretKey, Signature},
     rand::{seq::SliceRandom, thread_rng},

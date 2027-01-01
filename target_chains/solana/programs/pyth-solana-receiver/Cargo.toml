@@ -23,6 +23,8 @@ byteorder = "1.4.3"
 wormhole-core-bridge-solana = {workspace = true}
 wormhole-raw-vaas = { workspace = true }
 pyth-solana-receiver-sdk = { path = "../../pyth_solana_receiver_sdk"}
+
+[target.'cfg(not(target_os = "solana"))'.dependencies]
 rand = "0.8.5"
 
 [dev-dependencies]
@@ -32,3 +34,6 @@ program-simulator = { path = "../../program_simulator" }
 wormhole-vaas-serde = { workspace = true }
 serde_wormhole = { workspace = true }
 common-test-utils = { path = "../../common_test_utils" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("anchor-debug", "custom-heap", "custom-panic"))', 'cfg(target_os, values("solana"))'] }

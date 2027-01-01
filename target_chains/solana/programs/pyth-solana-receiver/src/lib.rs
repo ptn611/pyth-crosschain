@@ -4,7 +4,7 @@ use {
     anchor_lang::prelude::*,
     pyth_solana_receiver_sdk::{
         config::{Config, DataSource},
-        pda::{CONFIG_SEED, TREASURY_SEED},
+        pda::CONFIG_SEED,
         price_update::{PriceUpdateV2, VerificationLevel},
         PostUpdateAtomicParams, PostUpdateParams,
     },
@@ -186,7 +186,6 @@ pub mod pyth_solana_receiver {
         }
         // End borrowed section
 
-        let payer = &ctx.accounts.payer;
         let write_authority: &Signer<'_> = &ctx.accounts.write_authority;
         let price_update_account = &mut ctx.accounts.price_update_account;
 
@@ -197,7 +196,6 @@ pub mod pyth_solana_receiver {
         };
 
         post_price_update_from_vaa(
-            payer,
             write_authority,
             price_update_account,
             &vaa_components,
@@ -212,7 +210,6 @@ pub mod pyth_solana_receiver {
     /// This should be called after the client has already verified the Vaa via the Wormhole contract.
     /// Check out target_chains/solana/cli/src/main.rs for an example of how to do this.
     pub fn post_update(ctx: Context<PostUpdate>, params: PostUpdateParams) -> Result<()> {
-        let payer: &Signer<'_> = &ctx.accounts.payer;
         let write_authority: &Signer<'_> = &ctx.accounts.write_authority;
         let encoded_vaa = VaaAccount::load(&ctx.accounts.encoded_vaa)?; // IMPORTANT: This line checks that the encoded_vaa has ProcessingStatus::Verified. This check is critical otherwise the program could be tricked into accepting unverified VAAs.
         let price_update_account: &mut Account<'_, PriceUpdateV2> =
@@ -225,7 +222,6 @@ pub mod pyth_solana_receiver {
         };
 
         post_price_update_from_vaa(
-            payer,
             write_authority,
             price_update_account,
             &vaa_components,
@@ -291,7 +287,7 @@ pub struct PostUpdate<'info> {
     pub payer: Signer<'info>,
     #[account(owner = WORMHOLE_ID @ ReceiverError::WrongVaaOwner)]
     /// CHECK: We aren't deserializing the VAA here but later with VaaAccount::load, which is the recommended way
-    pub encoded_vaa: AccountInfo<'info>,
+    pub encoded_vaa: UncheckedAccount<'info>,
     /// The constraint is such that either the price_update_account is uninitialized or the write_authority is the write_authority.
     /// Pubkey::default() is the SystemProgram on Solana and it can't sign so it's impossible that price_update_account.write_authority == Pubkey::default() once the account is initialized
     #[account(mut, constraint = price_update_account.write_authority == write_authority.key() @ ReceiverError::WrongWriteAuthority,)]
@@ -308,7 +304,7 @@ pub struct PostUpdateAtomic<'info> {
     /// Instead we do the same steps in deserialize_guardian_set_checked.
     #[account(
         owner = WORMHOLE_ID @ ReceiverError::WrongGuardianSetOwner)]
-    pub guardian_set: AccountInfo<'info>,
+    pub guardian_set: UncheckedAccount<'info>,
     /// The constraint is such that either the price_update_account is uninitialized or the write_authority is the write_authority.
     /// Pubkey::default() is the SystemProgram on Solana and it can't sign so it's impossible that price_update_account.write_authority == Pubkey::default() once the account is initialized
     #[account(mut, constraint = price_update_account.write_authority == write_authority.key() @ ReceiverError::WrongWriteAuthority)]
@@ -361,7 +357,6 @@ struct VaaComponents {
 }
 
 fn post_price_update_from_vaa<'info>(
-    payer: &Signer<'info>,
     write_authority: &Signer<'info>,
     price_update_account: &mut Account<'_, PriceUpdateV2>,
     vaa_components: &VaaComponents,

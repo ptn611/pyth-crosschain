@@ -21,7 +21,7 @@ use {
         },
     },
     solana_program::{native_token::LAMPORTS_PER_SOL, pubkey, pubkey::Pubkey},
-    solana_sdk::{rent::Rent, signature::Keypair, signer::Signer},
+    solana_sdk::{signature::Keypair, signer::Signer},
 };
 
 pub const BRIDGE_ID: Pubkey = pubkey!("HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ");
