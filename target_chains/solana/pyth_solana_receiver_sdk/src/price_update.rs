@@ -101,6 +101,8 @@ impl PriceUpdateV2 {
     ///
     /// # Example
     /// ```
+    /// # extern crate anchor_lang;
+    /// # fn main() {}
     /// use pyth_solana_receiver_sdk::price_update::{get_feed_id_from_hex, VerificationLevel, PriceUpdateV2};
     /// use anchor_lang::prelude::*;
     ///
@@ -145,6 +147,8 @@ impl PriceUpdateV2 {
     ///
     /// # Example
     /// ```
+    /// # extern crate anchor_lang;
+    /// # fn main() {}
     /// use pyth_solana_receiver_sdk::price_update::{get_feed_id_from_hex, PriceUpdateV2};
     /// use anchor_lang::prelude::*;
     ///
